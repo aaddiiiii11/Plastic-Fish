@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PlasticFish — Secure Human Access</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&family=Syne:wght@800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh; display: grid; place-items: center; padding: 20px;
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(145deg, #f0f9ff 0%, #ffffff 48%, #f0fdf4 100%);
+      color: #0f172a;
+    }
+    .auth-card {
+      width: 100%; max-width: 440px; background: rgba(255,255,255,0.96);
+      border: 1px solid rgba(13,148,136,0.28); border-radius: 24px; padding: 28px;
+      box-shadow: 0 22px 54px rgba(2,132,199,0.12);
+    }
+    .brand-row { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .brand-logo { width: 46px; height: 46px; }
+    .brand-title { font-family: 'Syne', sans-serif; font-size: 1.5rem; font-weight: 800; line-height: 1.05; }
+    .brand-title span { background: linear-gradient(95deg,#0284c7,#059669); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .powered { font-size: 0.72rem; font-weight: 700; color: #0d9488; }
+    .slogan-box { padding: 10px 12px; border-radius: 12px; background: linear-gradient(135deg,#f0f9ff,#f0fdf4); border: 1px solid rgba(13,148,136,0.22); margin-bottom: 18px; text-align: center; }
+    .slogan-sanskrit { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.86rem; font-weight: 800; color: #0369a1; }
+    .slogan-en { font-size: 0.71rem; font-weight: 600; color: #059669; margin-top: 2px; }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+    .tab-btn { padding: 9px; border-radius: 11px; border: 1px solid #cbd5e1; background: #f8fafc; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 0.84rem; cursor: pointer; color: #475569; }
+    .tab-btn.active { background: linear-gradient(135deg,#0284c7,#0d9488,#10b981); color: #fff; border-color: transparent; }
+    .field-stack { display: flex; flex-direction: column; gap: 11px; }
+    .inp { width: 100%; padding: 11px 13px; border-radius: 12px; border: 1px solid #cbd5e1; background: #f8fafc; font-size: 0.88rem; outline: none; }
+    .inp:focus { background: #fff; border-color: #0284c7; box-shadow: 0 0 0 3px rgba(2,132,199,0.14); }
+    .hp-field { position: absolute !important; left: -9999px !important; opacity: 0 !important; pointer-events: none !important; }
+
+    .hold-verify-box {
+      position: relative; border-radius: 12px; background: #f0fdf4; border: 1px solid #86efac;
+      overflow: hidden; height: 48px; display: flex; align-items: center; justify-content: center;
+      user-select: none; -webkit-user-select: none; touch-action: none; cursor: pointer;
+    }
+    .hold-verify-box.verified { background: #dcfce7; border-color: #22c55e; }
+    .hold-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0%; background: linear-gradient(90deg,#86efac,#22c55e); transition: width 0.05s linear; z-index: 1; pointer-events: none; }
+    .hold-label { position: relative; z-index: 2; pointer-events: none; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.83rem; font-weight: 800; color: #065f46; }
+    .hold-hint { font-size: 0.72rem; color: #64748b; text-align: center; font-weight: 600; }
+
+    .glass-btn { width: 100%; padding: 12px; border-radius: 12px; border: none; background: linear-gradient(135deg,#0284c7,#0d9488,#10b981); color: #fff; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.9rem; font-weight: 800; cursor: pointer; box-shadow: 0 8px 22px rgba(13,148,136,0.28); }
+    .guest-btn {
+      position: relative; overflow: hidden; width: 100%; padding: 11px; border-radius: 12px;
+      border: 1px solid rgba(13,148,136,0.35); background: rgba(2,132,199,0.08); color: #064e3b;
+      font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.82rem; font-weight: 700; cursor: pointer; margin-top: 10px;
+      display: flex; align-items: center; justify-content: center; user-select: none; -webkit-user-select: none; touch-action: none;
+    }
+    .guest-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0%; background: linear-gradient(90deg,#86efac,#22c55e); opacity: 0.55; z-index: 0; transition: width 0.05s linear; pointer-events: none; }
+    .guest-label { position: relative; z-index: 1; pointer-events: none; }
+    .err-msg { color: #dc2626; font-size: 0.8rem; font-weight: 600; min-height: 18px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="auth-card">
+    <div class="brand-row">
+      <svg class="brand-logo" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="pfG1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#8ee34b"/><stop offset="100%" stop-color="#0f9b4a"/></linearGradient>
+          <linearGradient id="pfG2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#34d17a"/><stop offset="100%" stop-color="#0b7a52"/></linearGradient>
+          <linearGradient id="pfB1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#075ecf"/></linearGradient>
+          <linearGradient id="pfB2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0ea5e9"/><stop offset="100%" stop-color="#0b3f9e"/></linearGradient>
+        </defs>
+        <path d="M96 20 C70 12, 42 26, 30 52 C24 66, 24 82, 28 96 C40 74, 58 62, 82 60 C92 50, 100 36, 96 20 Z" fill="url(#pfG1)"/>
+        <path d="M104 26 C130 22, 158 32, 174 54 L188 44 L184 78 C176 68, 166 60, 154 56 C136 50, 118 52, 104 58 Z" fill="url(#pfG2)"/>
+        <path d="M26 104 C22 128, 28 152, 44 170 L32 182 L62 182 C50 168, 40 148, 38 126 C36 116, 32 110, 26 104 Z" fill="url(#pfG1)"/>
+        <path d="M178 100 C182 126, 174 152, 156 170 L168 182 L140 178 C154 164, 164 144, 166 122 C168 114, 172 106, 178 100 Z" fill="url(#pfG2)"/>
+        <path d="M70 168 C90 154, 110 154, 128 168 C112 164, 92 166, 70 168 Z" fill="#0ea5e9"/>
+        <path d="M78 152 C98 140, 122 142, 140 156 C124 150, 100 148, 78 152 Z" fill="#38bdf8"/>
+        <path d="M84 178 C104 168, 126 170, 146 182 C126 176, 104 176, 84 178 Z" fill="#0b3f9e"/>
+        <path d="M64 116 C86 86, 124 84, 146 104 C152 110, 154 118, 152 126 C146 146, 116 156, 88 144 C78 138, 70 128, 64 116 Z" fill="url(#pfB1)"/>
+        <path d="M64 116 C58 100, 48 92, 38 92 C46 104, 48 116, 44 130 C52 128, 60 124, 64 116 Z" fill="url(#pfB2)"/>
+        <path d="M104 88 C106 78, 112 72, 122 70 C116 80, 116 86, 120 92 C114 90, 108 88, 104 88 Z" fill="url(#pfB2)"/>
+        <circle cx="128" cy="108" r="7" fill="#ffffff"/><circle cx="130" cy="108" r="3" fill="#0f172a"/>
+      </svg>
+      <div>
+        <div class="brand-title">Plastic<span>Fish</span></div>
+        <div class="powered">Powered by Perspective AI · 🛡️ AI-Bot Protected</div>
+      </div>
+    </div>
+
+    <div class="slogan-box">
+      <div class="slogan-sanskrit">“पर्यावरणं रक्षामः, भविष्यं निर्मामः।”</div>
+      <div class="slogan-en">Let Us Protect the Environment and Build a Better Future.</div>
+    </div>
+
+    <div class="tabs">
+      <button type="button" class="tab-btn active" id="tabLogin">Sign In</button>
+      <button type="button" class="tab-btn" id="tabRegister">Create Account</button>
+    </div>
+
+    <form id="authForm" class="field-stack">
+      <input type="text" id="websiteUrlHp" class="hp-field" tabindex="-1" autocomplete="off" />
+
+      <div id="registerFields" class="field-stack hidden">
+        <input type="text" class="inp" id="authName" placeholder="Full Name" />
+        <input type="text" class="inp" id="authCity" placeholder="Your City" />
+      </div>
+
+      <input type="email" class="inp" id="authEmail" placeholder="Email Address *" required />
+      <input type="password" class="inp" id="authPassword" placeholder="Password (min 4 chars) *" required />
+
+      <div class="hold-verify-box" id="holdVerifyBox" tabindex="0">
+        <div class="hold-fill" id="holdFill"></div>
+        <div class="hold-label" id="holdLabel">🛡️ Press &amp; Hold to Verify</div>
+      </div>
+      <div class="hold-hint" id="holdHint">Hold for 1.5 seconds to prove you're human</div>
+
+      <div class="err-msg" id="authError"></div>
+      <button type="submit" class="glass-btn" id="authSubmitBtn">Verify &amp; Enter PlasticFish →</button>
+    </form>
+
+    <button type="button" class="guest-btn" id="guestDemoBtn">
+      <span class="guest-fill" id="guestFill"></span>
+      <span class="guest-label" id="guestLabel">⚡ Quick Human Demo Access (Press &amp; Hold 1.5s)</span>
+    </button>
+  </div>
+
+  <script>
+    // NO redirect at the top of login.html — the intro sets pf_intro_done and comes here.
+
+    const HOLD_MS = 1500;
+    let authMode = 'login';
+    let formHumanVerified = false;
+    let guestHumanVerified = false;
+
+    const tabLogin = document.getElementById('tabLogin');
+    const tabRegister = document.getElementById('tabRegister');
+    const registerFields = document.getElementById('registerFields');
+    const authSubmitBtn = document.getElementById('authSubmitBtn');
+    const authError = document.getElementById('authError');
+    const holdVerifyBox = document.getElementById('holdVerifyBox');
+    const holdFill = document.getElementById('holdFill');
+    const holdLabel = document.getElementById('holdLabel');
+    const holdHint = document.getElementById('holdHint');
+    const guestDemoBtn = document.getElementById('guestDemoBtn');
+    const guestFill = document.getElementById('guestFill');
+    const guestLabel = document.getElementById('guestLabel');
+
+    function completeHumanLogin(userObj) {
+      try {
+        sessionStorage.setItem('pf_intro_done', '1');
+        sessionStorage.setItem('pf_human_verified', '1');
+        sessionStorage.setItem('pf_logged_in', 'true');
+        sessionStorage.setItem('pf_user', JSON.stringify(userObj));
+      } catch (e) {}
+      window.location.href = 'index.html';
+    }
+
+    // Tabs
+    tabLogin.addEventListener('click', () => {
+      authMode = 'login';
+      tabLogin.classList.add('active');
+      tabRegister.classList.remove('active');
+      registerFields.classList.add('hidden');
+      authSubmitBtn.textContent = 'Verify & Enter PlasticFish →';
+      authError.textContent = '';
+    });
+    tabRegister.addEventListener('click', () => {
+      authMode = 'register';
+      tabRegister.classList.add('active');
+      tabLogin.classList.remove('active');
+      registerFields.classList.remove('hidden');
+      authSubmitBtn.textContent = 'Create Account & Enter →';
+      authError.textContent = '';
+    });
+
+    // Hold verifier for the form
+    let fStart = null, fRaf = null, fTO = null;
+    function startFormHold(e) {
+      if (formHumanVerified) return;
+      if (e) e.preventDefault();
+      holdVerifyBox.classList.add('holding');
+      fStart = performance.now();
+      const tick = () => {
+        if (fStart == null || formHumanVerified) return;
+        const el = performance.now() - fStart;
+        holdFill.style.width = Math.min(100, (el / HOLD_MS) * 100) + '%';
+        if (el >= HOLD_MS) { finishFormHold(); return; }
+        fRaf = requestAnimationFrame(tick);
+      };
+      fRaf = requestAnimationFrame(tick);
+      fTO = setTimeout(finishFormHold, HOLD_MS);
+    }
+    function cancelFormHold() {
+      if (formHumanVerified) return;
+      if (fRaf) cancelAnimationFrame(fRaf);
+      if (fTO) clearTimeout(fTO);
+      fRaf = fTO = fStart = null;
+      holdVerifyBox.classList.remove('holding');
+      holdFill.style.width = '0%';
+    }
+    function finishFormHold() {
+      if (formHumanVerified) return;
+      if (fRaf) cancelAnimationFrame(fRaf);
+      if (fTO) clearTimeout(fTO);
+      fRaf = fTO = fStart = null;
+      formHumanVerified = true;
+      holdVerifyBox.classList.remove('holding');
+      holdVerifyBox.classList.add('verified');
+      holdFill.style.width = '100%';
+      holdLabel.textContent = '✅ Human Verified';
+      holdHint.textContent = 'Verification complete — you may continue';
+      authError.textContent = '';
+    }
+    holdVerifyBox.addEventListener('mousedown', startFormHold);
+    holdVerifyBox.addEventListener('touchstart', startFormHold, { passive: false });
+    holdVerifyBox.addEventListener('mouseup', cancelFormHold);
+    holdVerifyBox.addEventListener('mouseleave', cancelFormHold);
+    holdVerifyBox.addEventListener('touchend', cancelFormHold);
+    holdVerifyBox.addEventListener('touchcancel', cancelFormHold);
+
+    // Hold verifier for the guest demo button
+    let gStart = null, gRaf = null, gTO = null;
+    function startGuestHold(e) {
+      if (guestHumanVerified) return;
+      if (e) e.preventDefault();
+      guestDemoBtn.classList.add('holding');
+      gStart = performance.now();
+      const tick = () => {
+        if (gStart == null || guestHumanVerified) return;
+        const el = performance.now() - gStart;
+        guestFill.style.width = Math.min(100, (el / HOLD_MS) * 100) + '%';
+        if (el >= HOLD_MS) { finishGuestHold(); return; }
+        gRaf = requestAnimationFrame(tick);
+      };
+      gRaf = requestAnimationFrame(tick);
+      gTO = setTimeout(finishGuestHold, HOLD_MS);
+    }
+    function cancelGuestHold() {
+      if (guestHumanVerified) return;
+      if (gRaf) cancelAnimationFrame(gRaf);
+      if (gTO) clearTimeout(gTO);
+      gRaf = gTO = gStart = null;
+      guestDemoBtn.classList.remove('holding');
+      guestFill.style.width = '0%';
+    }
+    function finishGuestHold() {
+      if (guestHumanVerified) return;
+      if (gRaf) cancelAnimationFrame(gRaf);
+      if (gTO) clearTimeout(gTO);
+      gRaf = gTO = gStart = null;
+      guestHumanVerified = true;
+      guestDemoBtn.classList.remove('holding');
+      guestDemoBtn.classList.add('verified');
+      guestFill.style.width = '100%';
+      guestLabel.textContent = '✅ Verified — Entering Demo…';
+      setTimeout(() => {
+        completeHumanLogin({
+          token: 'demo-human-session',
+          full_name: 'Eco Champion',
+          email: 'demo@plasticfish.org',
+          city: 'Mumbai, India'
+        });
+      }, 300);
+    }
+    guestDemoBtn.addEventListener('mousedown', startGuestHold);
+    guestDemoBtn.addEventListener('touchstart', startGuestHold, { passive: false });
+    guestDemoBtn.addEventListener('mouseup', cancelGuestHold);
+    guestDemoBtn.addEventListener('mouseleave', cancelGuestHold);
+    guestDemoBtn.addEventListener('touchend', cancelGuestHold);
+    guestDemoBtn.addEventListener('touchcancel', cancelGuestHold);
+
+    // Submit
+    document.getElementById('authForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      authError.textContent = '';
+      if (document.getElementById('websiteUrlHp').value.trim() !== '') {
+        authError.textContent = 'Automated submission blocked.';
+        return;
+      }
+      if (!formHumanVerified) {
+        authError.textContent = 'Please press and hold the verification box first.';
+        return;
+      }
+      const payload = {
+        mode: authMode,
+        full_name: document.getElementById('authName').value.trim() || 'Eco Champion',
+        city: document.getElementById('authCity').value.trim() || 'Mumbai, India',
+        email: document.getElementById('authEmail').value.trim(),
+        password: document.getElementById('authPassword').value,
+        honeypot: document.getElementById('websiteUrlHp').value,
+        elapsed_ms: Date.now()
+      };
+      try {
+        const res = await fetch('/api/auth', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) { authError.textContent = data.detail || 'Authentication failed.'; return; }
+        completeHumanLogin(data);
+      } catch (_) {
+        completeHumanLogin({
+          token: 'local-human-session',
+          full_name: payload.full_name,
+          email: payload.email,
+          city: payload.city
+        });
+      }
+    });
+  </script>
+</body>
+</html>

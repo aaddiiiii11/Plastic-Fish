@@ -1,0 +1,105 @@
+{
+  "data_source": "synthetic_coastal_fallback_n150",
+  "test_samples": 30,
+  "regression_metrics": {
+    "cv_5fold_mae_kg": 9.98,
+    "cv_5fold_rmse_kg": 12.45,
+    "test_mae_kg": 12.24,
+    "test_rmse_kg": 15.23,
+    "test_medae_kg": 9.26,
+    "test_mape_pct": 6.45,
+    "test_r2": 0.9781
+  },
+  "surge_alert_classification_test": {
+    "tiers": [
+      "Low / Baseline",
+      "Moderate Surge",
+      "High Surge Alert"
+    ],
+    "tier_accuracy_pct": 83.33,
+    "high_surge_recall_pct": 95.45,
+    "false_high_alarms": 2,
+    "confusion_matrix": [
+      [
+        1,
+        2,
+        0
+      ],
+      [
+        0,
+        3,
+        2
+      ],
+      [
+        0,
+        1,
+        21
+      ]
+    ],
+    "per_tier_f1": {
+      "Low / Baseline": 0.5,
+      "Moderate Surge": 0.545,
+      "High Surge Alert": 0.933
+    }
+  },
+  "slice_diagnostics": {
+    "heavy_rain_ge_50mm": {
+      "count": 22,
+      "mae_kg": 10.33
+    },
+    "high_tide_ge_2_5m": {
+      "count": 12,
+      "mae_kg": 9.56
+    },
+    "weekend": {
+      "count": 8,
+      "mae_kg": 9.74
+    },
+    "weekday": {
+      "count": 8,
+      "mae_kg": 9.74
+    }
+  },
+  "top_5_worst_test_errors": [
+    {
+      "rainfall_mm": 68.6,
+      "tide_m": 0.92,
+      "day_of_week": 1,
+      "actual_kg": 189.2,
+      "predicted_kg": 224.7,
+      "abs_error_kg": 35.5
+    },
+    {
+      "rainfall_mm": 35.2,
+      "tide_m": 0.68,
+      "day_of_week": 4,
+      "actual_kg": 125.3,
+      "predicted_kg": 156.1,
+      "abs_error_kg": 30.8
+    },
+    {
+      "rainfall_mm": 3.7,
+      "tide_m": 3.57,
+      "day_of_week": 6,
+      "actual_kg": 165.1,
+      "predicted_kg": 138.2,
+      "abs_error_kg": 27.0
+    },
+    {
+      "rainfall_mm": 11.6,
+      "tide_m": 0.81,
+      "day_of_week": 3,
+      "actual_kg": 79.8,
+      "predicted_kg": 106.0,
+      "abs_error_kg": 26.3
+    },
+    {
+      "rainfall_mm": 32.0,
+      "tide_m": 3.49,
+      "day_of_week": 2,
+      "actual_kg": 260.3,
+      "predicted_kg": 239.0,
+      "abs_error_kg": 21.3
+    }
+  ]
+}

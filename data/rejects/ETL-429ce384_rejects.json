@@ -1,0 +1,14 @@
+[
+  {
+    "file": "sample_surge.csv",
+    "row_index": 2,
+    "reason": "rainfall_mm out of range: -10.0",
+    "raw": {
+      "zone": "Kochi Harbor",
+      "rainfall_mm": "-10.0",
+      "tide_m": "1.9",
+      "day_of_week": "6",
+      "actual_plastic_kg": "180.0"
+    }
+  }
+]

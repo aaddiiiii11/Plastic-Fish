@@ -1,0 +1,51 @@
+{
+  "selected_model": "RidgeBaseline",
+  "data_source": "synthetic_coastal_fallback_n150",
+  "training_rows": 150,
+  "feature_count": 11,
+  "cv_mae_kg": 9.98,
+  "cv_rmse_kg": 12.45,
+  "test_mae_kg": 12.24,
+  "test_rmse_kg": 15.23,
+  "test_r2": 0.9781,
+  "tier_accuracy_pct": 83.33,
+  "feature_importances": {},
+  "model_comparison": {
+    "GradientBoostingRegressor": {
+      "cv_mae_kg": 12.45,
+      "cv_rmse_kg": 15.26,
+      "test_mae_kg": 13.7,
+      "test_rmse_kg": 17.69,
+      "test_r2": 0.9705
+    },
+    "HistGradientBoostingRegressor": {
+      "cv_mae_kg": 13.83,
+      "cv_rmse_kg": 17.28,
+      "test_mae_kg": 18.02,
+      "test_rmse_kg": 22.99,
+      "test_r2": 0.9501
+    },
+    "RandomForestRegressor": {
+      "cv_mae_kg": 13.58,
+      "cv_rmse_kg": 16.82,
+      "test_mae_kg": 16.4,
+      "test_rmse_kg": 20.14,
+      "test_r2": 0.9617
+    },
+    "ExtraTreesRegressor": {
+      "cv_mae_kg": 11.5,
+      "cv_rmse_kg": 14.0,
+      "test_mae_kg": 14.11,
+      "test_rmse_kg": 16.95,
+      "test_r2": 0.9729
+    },
+    "RidgeBaseline": {
+      "cv_mae_kg": 9.98,
+      "cv_rmse_kg": 12.45,
+      "test_mae_kg": 12.24,
+      "test_rmse_kg": 15.23,
+      "test_r2": 0.9781
+    }
+  },
+  "accuracy_report_path": "accuracy_report.json"
+}
